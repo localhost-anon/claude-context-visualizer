@@ -1,24 +1,29 @@
-# Contributing
+# Contributing to Claude Context Visualizer
 
-Thanks for your interest in improving Claude Context Visualizer! Bug reports, format updates for new Claude Code versions, and UI improvements are all welcome.
+Thanks for helping. Two things come first: the tool stays read-only, and it has no runtime dependencies.
 
-## Getting started
+## Before you start
+
+- **Bugs:** open an issue with the bug form. Share only a **redacted** snippet of a transcript, never a full one.
+- **Features and behavior changes:** open an issue first, so we agree on the idea before you write code.
+- **Security problems:** do not open an issue. Read [SECURITY.md](SECURITY.md).
+- Small fixes (typos, docs, an obvious bug) can go straight to a pull request.
+
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Set up
+
+You need Node.js 20 or newer.
 
 ```sh
-git clone https://github.com/localhost-anon/claude-context-visualizer.git
+git clone https://github.com/<you>/claude-context-visualizer.git
 cd claude-context-visualizer
-npm install
+npm install        # dev tooling only
 npm run demo       # synthetic sessions at http://127.0.0.1:4317
+npm run check      # lint, format check and tests
 ```
 
-## Workflow
-
-1. Fork the repository and create a branch from `main` (`feat/…`, `fix/…`, `docs/…`).
-2. Make your change, with tests for parser or store behavior.
-3. Run `npm run check` (lint, format check and tests). CI runs the same on Node 20, 22 and 24.
-4. Open a pull request describing what changed and why. `main` is protected: changes land through pull requests once CI passes.
-
-## Conventions
+## Rules for code
 
 - **Zero runtime dependencies.** The server and dashboard use only Node.js built-ins and plain browser APIs. Dev tooling (ESLint, Prettier) is fine.
 - **Read-only.** Never write to `~/.claude`. Tests that need transcript files create them in a temp directory.
@@ -34,6 +39,22 @@ Most format changes touch `lib/parser.js`:
 2. Handle it in `SessionParser.handle()` (unknown types are safely ignored today).
 3. Note the Claude Code version in `CHANGELOG.md`.
 
-## Reporting bugs
+## Pull requests
 
-Please include your Claude Code version (`claude --version`), Node version, and what you expected versus what you saw. If a transcript triggers the bug, share a **redacted** snippet of the relevant lines only.
+1. Fork the repo and create a branch from `main`.
+2. Keep one change per pull request.
+3. Run `npm run check` and fill in the pull request checklist.
+4. For dashboard changes, add a screenshot of the demo, not of your own sessions.
+
+Every pull request runs these checks, and all must pass before merge:
+
+| Check                                             | What it runs                     |
+| ------------------------------------------------- | -------------------------------- |
+| check (node 20), check (node 22), check (node 24) | Lint, format check and tests     |
+| Secret scan (gitleaks)                            | gitleaks over the branch history |
+
+The maintainer reviews every pull request and merges it with a squash merge. Checks for an outside contributor start after the maintainer approves the run.
+
+## License
+
+By contributing, you agree that your work is released under the [MIT License](LICENSE).

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- The server checks the `Host` header and refuses unknown names with HTTP 403. This stops DNS rebinding, where a web page reads your sessions through your own browser. `ALLOWED_HOSTS` adds names. If you use `HOST=0.0.0.0`, you must now list the names you open.
+- A malformed request target gets HTTP 400.
+
 ## [1.0.0] - 2026-09-28
 
 ### Added
