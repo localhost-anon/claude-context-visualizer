@@ -1,10 +1,15 @@
-## Summary
+## What this changes
 
-<!-- What changed and why. -->
+<!-- One or two sentences. Link the issue: "Fixes #123". -->
 
-## Checklist
+## How you checked it
 
 - [ ] `npm run check` passes (lint, format, tests)
-- [ ] Tests added or updated for parser/store changes
-- [ ] No real transcripts, paths or personal data in fixtures
+- [ ] New logic has a test in `test/`
+- [ ] No new runtime dependency, and nothing writes to `~/.claude`
+- [ ] No real transcripts, paths or personal data in fixtures or screenshots
 - [ ] `CHANGELOG.md` updated for user-visible changes
+
+## Screenshots
+
+<!-- For dashboard changes. Use `npm run demo`. -->

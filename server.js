@@ -2,13 +2,15 @@
 // Live context visualizer for Claude Code sessions. Zero runtime dependencies.
 //   node server.js            -> http://127.0.0.1:4317
 //   node server.js --demo     -> synthetic, continuously updating sessions
-// Env: PORT, HOST (default 127.0.0.1), CLAUDE_PROJECTS_DIR, LIVE_WINDOW_MIN (default 30)
+// Env: PORT, HOST (default 127.0.0.1), ALLOWED_HOSTS (extra host names, comma-separated),
+//      CLAUDE_PROJECTS_DIR, LIVE_WINDOW_MIN (default 30)
 
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { allowedHosts, isAllowedHost } from './lib/host.js';
 import { SessionStore } from './lib/store.js';
 import { startDemo } from './lib/demo.js';
 
@@ -16,6 +18,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
 const PORT = Number(process.env.PORT || 4317);
 const HOST = process.env.HOST || '127.0.0.1';
+const HOSTS = allowedHosts(HOST, process.env.ALLOWED_HOSTS);
 const demo = process.argv.includes('--demo') ? startDemo() : null;
 const ROOT = demo?.root || process.env.CLAUDE_PROJECTS_DIR || path.join(os.homedir(), '.claude', 'projects');
 const LIVE_MIN = Number(process.env.LIVE_WINDOW_MIN || 30);
@@ -65,7 +68,16 @@ function json(res, code, body) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (!isAllowedHost(req.headers.host, HOSTS)) {
+    return json(res, 403, { error: 'host not allowed; add it to ALLOWED_HOSTS to accept it' });
+  }
+
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    return json(res, 400, { error: 'bad request' });
+  }
   const p = url.pathname;
 
   if (p === '/api/sessions') {
